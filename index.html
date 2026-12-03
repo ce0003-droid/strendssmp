@@ -3,355 +3,379 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strends SMP</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STRENDS SMP V3</title>
+
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#101510;
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
 }
-body {
-  margin: 0;
-  background: radial-gradient(ellipse at top, #233c29, #101611 65%);
-  color: #edf5ed;
-  font: 16px system-ui, sans-serif;
-  min-height: 100vh;
+header{
+  background:#202d20;
+  padding:20px;
 }
-header, main, footer {
-  max-width: 850px;
-  margin: auto;
-  padding: 24px;
+h1{
+  color:#91ff61;
+  font-size:clamp(40px,8vw,80px);
+  text-shadow:0 5px #315521;
 }
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #38513b;
+.panel{
+  background:#1c281e;
+  border:1px solid #426a38;
+  border-radius:14px;
+  max-width:650px;
+  margin:20px auto;
+  padding:25px;
 }
-h1 {
-  font-size: clamp(44px, 9vw, 82px);
-  color: #9de76d;
-  text-shadow: 0 5px #36552c;
+button{
+  background:#91e65f;
+  color:#101510;
+  padding:13px 20px;
+  border:0;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+  margin:5px;
 }
-section {
-  background: #19251d;
-  border: 1px solid #38513b;
-  border-radius: 16px;
-  padding: 24px;
-  margin: 16px 0;
+button:hover{background:#c2ff99}
+#status{font-size:28px;font-weight:bold}
+#players{font-size:30px}
+#icon{
+  width:64px;
+  height:64px;
+  image-rendering:pixelated;
 }
-.hero {
-  text-align: center;
+#names{
+  list-style:none;
+  padding:0;
 }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
+#names li{
+  background:#101a10;
+  margin:5px;
+  padding:10px;
+  border-radius:5px;
 }
-.stat {
-  background: #111a14;
-  padding: 16px;
-  border-radius: 10px;
-  overflow-wrap: anywhere;
-}
-.stat b {
-  display: block;
-  font-size: 24px;
-  margin-top: 8px;
-}
-button {
-  border: 1px solid #75b653;
-  background: #a0e578;
-  color: #152414;
-  padding: 12px 18px;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
-}
-button:hover {
-  background: #c0ff99;
-}
-button:disabled {
-  opacity: .5;
-}
-small, footer {
-  color: #aab9ad;
-}
-#icon {
-  width: 64px;
-  height: 64px;
-  image-rendering: pixelated;
-  border-radius: 8px;
-}
-#ip {
-  overflow-wrap: anywhere;
-  font-size: 20px;
-}
+small{color:#aaa}
+footer{padding:30px;color:#888}
 </style>
 </head>
 
 <body>
 
 <header>
-  <strong>STRENDS SMP</strong>
-  <button id="language">English</button>
+  <b>STRENDS SMP</b><br>
+  <button onclick="setLang('ja')">日本語</button>
+  <button onclick="setLang('en')">English</button>
 </header>
 
-<main>
+<h1>STRENDS SMP</h1>
+<h2 id="welcome">新しい冒険を始めよう！</h2>
 
-<div class="hero">
-  <h1>STRENDS SMP</h1>
-  <p data-t="welcome"></p>
+<div class="panel">
+  <h3>SERVER IP</h3>
+  <p>strendssmp.aternos.me</p>
+  <button id="copy" onclick="copyIP()">IPをコピー</button>
+  <p id="notice"></p>
 </div>
 
-<section class="hero">
-  <small>SERVER IP</small>
-  <p id="ip">strendssmp.aternos.me</p>
-  <button id="copy" data-t="copy"></button>
-  <p id="notice" role="status"></p>
-</section>
-
-<section>
+<div class="panel">
+  <h2 id="statusTitle">サーバー状況</h2>
   <img id="icon" alt="Server icon" hidden>
-  <h2 data-t="status"></h2>
+  <p id="status">接続中...</p>
 
-  <div class="grid">
-    <div class="stat">
-      <small data-t="status"></small>
-      <b id="state">—</b>
-    </div>
+  <h3 id="playersTitle">参加人数</h3>
+  <p id="players">--</p>
 
-    <div class="stat">
-      <small data-t="players"></small>
-      <b id="count">—</b>
-    </div>
+  <h3 id="versionTitle">バージョン</h3>
+  <p id="version">--</p>
 
-    <div class="stat">
-      <small data-t="version"></small>
-      <b id="version">—</b>
-    </div>
-  </div>
+  <button id="refresh" onclick="connect()">再接続</button>
 
-  <p id="motd"></p>
-  <p id="updated"></p>
-  <button id="refresh" data-t="refresh"></button>
-</section>
+  <p><small id="source"></small></p>
+  <p><small id="updated"></small></p>
+</div>
 
-<section>
-  <h2 data-t="list"></h2>
-  <p id="listNote"></p>
+<div class="panel">
+  <h2 id="listTitle">オンラインプレイヤー</h2>
   <ul id="names"></ul>
-</section>
+</div>
 
-<section>
-  <h2 data-t="join"></h2>
-  <p data-t="guide"></p>
-</section>
+<div class="panel">
+  <h2 id="joinTitle">参加方法</h2>
+  <p id="guide">
+    Minecraft Java版のマルチプレイから
+    サーバーIPを入力してください。
+  </p>
+</div>
 
-</main>
-
-<footer>
-  © 2026 Strends SMP
-</footer>
+<footer>STRENDS SMP V3 © 2026</footer>
 
 <script>
+var IP = "strendssmp.aternos.me";
+var language = "ja";
+var server = null;
+var connection = "loading";
+var provider = "";
+var lastUpdate = "";
+var connecting = false;
 
-const ip = 'strendssmp.aternos.me';
-const $ = id => document.getElementById(id);
+function el(id){
+  return document.getElementById(id);
+}
 
-let lang = 'ja';
-let data = null;
-let state = 'loading';
-let updated = null;
-let busy = false;
-
-const words = {
-  ja: {
-    welcome: '新しい冒険を始めよう！',
-    copy: 'IPをコピー',
-    status: 'サーバー状況',
-    players: '参加人数',
-    version: 'バージョン',
-    refresh: '今すぐ更新',
-    list: 'オンラインプレイヤー',
-    join: '参加方法',
-    guide: 'MinecraftのマルチプレイからサーバーIPを入力してください。',
-    loading: '取得中…',
-    online: '🟢 オンライン',
-    offline: '🔴 オフライン',
-    error: '情報取得失敗',
-    none: '公開されているプレイヤー名はありません。',
-    last: '取得時刻',
-    copied: 'コピーしました！'
+var texts = {
+  ja:{
+    welcome:"新しい冒険を始めよう！",
+    copy:"IPをコピー",
+    statusTitle:"サーバー状況",
+    playersTitle:"参加人数",
+    versionTitle:"バージョン",
+    listTitle:"オンラインプレイヤー",
+    joinTitle:"参加方法",
+    guide:"Minecraft Java版のマルチプレイからサーバーIPを入力してください。",
+    refresh:"再接続",
+    loading:"接続中...",
+    online:"オンライン",
+    offline:"オフライン",
+    error:"接続できません",
+    copied:"コピーしました！",
+    empty:"プレイヤー名の情報がありません",
+    checked:"最終確認",
+    api:"接続先API"
   },
-
-  en: {
-    welcome: 'Start your adventure!',
-    copy: 'Copy IP',
-    status: 'Server status',
-    players: 'Players',
-    version: 'Version',
-    refresh: 'Refresh now',
-    list: 'Online players',
-    join: 'How to join',
-    guide: 'Open Minecraft Multiplayer and enter the server IP.',
-    loading: 'Loading...',
-    online: '🟢 Online',
-    offline: '🔴 Offline',
-    error: 'Status unavailable',
-    none: 'No player names available.',
-    last: 'Last checked',
-    copied: 'IP copied!'
+  en:{
+    welcome:"Start your adventure!",
+    copy:"Copy IP",
+    statusTitle:"Server Status",
+    playersTitle:"Online Players",
+    versionTitle:"Minecraft Version",
+    listTitle:"Player List",
+    joinTitle:"How to Join",
+    guide:"Open Minecraft Java Edition, select Multiplayer and enter the server IP.",
+    refresh:"Reconnect",
+    loading:"Connecting...",
+    online:"ONLINE",
+    offline:"OFFLINE",
+    error:"Connection failed",
+    copied:"IP copied!",
+    empty:"No player names available",
+    checked:"Last checked",
+    api:"API provider"
   }
 };
 
-function render() {
-
-  const t = words[lang];
-
+function setLang(lang){
+  language = lang;
   document.documentElement.lang = lang;
 
-  document.querySelectorAll('[data-t]').forEach(e => {
-    e.textContent = t[e.dataset.t];
+  var t = texts[lang];
+
+  var ids = [
+    "welcome","copy","statusTitle",
+    "playersTitle","versionTitle",
+    "listTitle","joinTitle","guide","refresh"
+  ];
+
+  ids.forEach(function(id){
+    el(id).textContent = t[id];
   });
 
-  $('language').textContent =
-    lang === 'ja' ? 'English' : '日本語';
-
-  $('state').textContent = t[state];
-
-  $('count').textContent =
-    state === 'online' && data?.players
-    ? `${data.players.online} / ${data.players.max}`
-    : '—';
-
-  $('version').textContent =
-    state === 'online'
-    ? (data.version || '—')
-    : '—';
-
-  $('motd').textContent =
-    state === 'online'
-    ? (data.motd?.clean || []).join(' ')
-    : '';
-
-  $('updated').textContent =
-    updated
-    ? t.last + ': ' + updated.toLocaleString(lang)
-    : '';
-
-  $('names').replaceChildren();
-
-  const list =
-    state === 'online' &&
-    Array.isArray(data.players?.list)
-    ? data.players.list
-    : [];
-
-  for (const p of list) {
-
-    const name =
-      typeof p === 'string' ? p : p.name;
-
-    if (!name) continue;
-
-    const li = document.createElement('li');
-
-    li.textContent = name;
-
-    $('names').append(li);
-  }
-
-  $('listNote').textContent =
-    $('names').children.length ? '' : t.none;
-
-  $('icon').hidden = !(
-    state === 'online' &&
-    typeof data.icon === 'string' &&
-    data.icon.startsWith('data:image/png;base64,')
-  );
-
-  if (!$('icon').hidden) {
-    $('icon').src = data.icon;
-  }
-}
-
-async function refresh() {
-
-  if (busy) return;
-
-  busy = true;
-
-  $('refresh').disabled = true;
-
-  state = 'loading';
+  el("notice").textContent = "";
 
   render();
+}
 
-  try {
+function render(){
+  var t = texts[language];
 
-    const response = await fetch(
-      'https://api.mcsrvstat.us/3/' + ip,
-      {
-        signal: AbortSignal.timeout(15000),
-        cache: 'no-store'
-      }
-    );
+  el("status").textContent = t[connection];
 
-    if (!response.ok) throw new Error();
+  el("status").style.color =
+    connection === "online" ? "#91ff61" :
+    connection === "offline" ? "#ff5555" :
+    connection === "error" ? "#ffb347" :
+    "#ffff88";
 
-    data = await response.json();
+  el("players").textContent = "--";
+  el("version").textContent = "--";
+  el("names").innerHTML = "";
+  el("icon").hidden = true;
 
-    if (typeof data.online !== 'boolean') {
-      throw new Error();
+  if(server && connection === "online"){
+
+    if(server.players){
+      el("players").textContent =
+        server.players.online + " / " +
+        server.players.max;
     }
 
-    state = data.online ? 'online' : 'offline';
+    var version = server.version;
 
-  } catch {
+    if(version && typeof version === "object"){
+      version = version.name_clean ||
+                version.name_raw ||
+                version.name;
+    }
 
-    data = null;
-    state = 'error';
+    el("version").textContent = version || "--";
 
-  } finally {
+    if(server.icon &&
+       server.icon.indexOf("data:image/png;base64,") === 0){
+      el("icon").src = server.icon;
+      el("icon").hidden = false;
+    }
 
-    updated = new Date();
+    var list = server.players ?
+      (server.players.list || server.players.sample || []) : [];
 
-    busy = false;
+    if(Array.isArray(list)){
+      list.forEach(function(player){
 
-    $('refresh').disabled = false;
+        var name = typeof player === "string"
+          ? player
+          : player.name_clean || player.name;
 
-    render();
+        if(!name) return;
+
+        var li = document.createElement("li");
+        li.textContent = name;
+        el("names").appendChild(li);
+
+      });
+    }
+  }
+
+  if(!el("names").children.length){
+    var li = document.createElement("li");
+    li.textContent = t.empty;
+    el("names").appendChild(li);
+  }
+
+  el("source").textContent =
+    provider ? t.api + ": " + provider : "";
+
+  el("updated").textContent =
+    lastUpdate ? t.checked + ": " + lastUpdate : "";
+}
+
+async function getData(url){
+
+  var controller = new AbortController();
+
+  var timer = setTimeout(function(){
+    controller.abort();
+  },10000);
+
+  try{
+    var response = await fetch(url,{
+      signal:controller.signal
+    });
+
+    if(!response.ok){
+      throw new Error("HTTP " + response.status);
+    }
+
+    var result = await response.json();
+
+    if(typeof result.online !== "boolean"){
+      throw new Error("Invalid response");
+    }
+
+    return result;
+
+  }finally{
+    clearTimeout(timer);
   }
 }
 
-$('language').onclick = () => {
+async function connect(){
 
-  lang = lang === 'ja' ? 'en' : 'ja';
+  if(connecting) return;
+  connecting = true;
 
-  $('notice').textContent = '';
-
+  connection = "loading";
+  provider = "";
   render();
-};
 
-$('copy').onclick = async () => {
+  var apis = [
+    {
+      name:"MC Server Status",
+      url:"https://api.mcsrvstat.us/3/" + IP
+    },
+    {
+      name:"MCStatus",
+      url:"https://api.mcstatus.io/v2/status/java/" + IP
+    }
+  ];
 
-  try {
+  var offlineResult = null;
+  var offlineProvider = "";
 
-    await navigator.clipboard.writeText(ip);
+  try{
 
-    $('notice').textContent = words[lang].copied;
+    for(var i=0;i<apis.length;i++){
 
-  } catch {
+      try{
 
-    $('notice').textContent = ip;
+        var result = await getData(apis[i].url);
+
+        if(result.online){
+
+          server = result;
+          provider = apis[i].name;
+          connection = "online";
+          return;
+
+        }
+
+        offlineResult = result;
+        offlineProvider = apis[i].name;
+
+      }catch(error){
+        console.warn(apis[i].name,error);
+      }
+    }
+
+    if(offlineResult){
+
+      server = offlineResult;
+      provider = offlineProvider;
+      connection = "offline";
+
+    }else{
+
+      server = null;
+      connection = "error";
+
+    }
+
+  }finally{
+
+    connecting = false;
+    lastUpdate = new Date().toLocaleTimeString();
+    render();
+
   }
-};
+}
 
-$('refresh').onclick = refresh;
+async function copyIP(){
 
-refresh();
+  try{
+    await navigator.clipboard.writeText(IP);
+    el("notice").textContent = texts[language].copied;
+  }catch(error){
+    el("notice").textContent = IP;
+  }
+}
 
-setInterval(refresh, 60000);
+setLang("ja");
+connect();
+setInterval(connect,60000);
 
 </script>
 
