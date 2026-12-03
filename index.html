@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -5,138 +6,353 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Strends SMP</title>
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 body {
   margin: 0;
-  background: #101710;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+  background: radial-gradient(ellipse at top, #233c29, #101611 65%);
+  color: #edf5ed;
+  font: 16px system-ui, sans-serif;
+  min-height: 100vh;
+}
+header, main, footer {
+  max-width: 850px;
+  margin: auto;
+  padding: 24px;
 }
 header {
-  background: #192819;
-  padding: 20px;
-  color: #8cff65;
-  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #38513b;
 }
-main { padding: 70px 20px; }
 h1 {
-  font-size: clamp(40px, 8vw, 80px);
-  color: #8cff65;
-  text-shadow: 0 5px #285322;
+  font-size: clamp(44px, 9vw, 82px);
+  color: #9de76d;
+  text-shadow: 0 5px #36552c;
 }
-.panel {
-  background: #202c20;
-  border: 2px solid #426a38;
-  border-radius: 15px;
-  padding: 25px;
-  max-width: 600px;
-  margin: 25px auto;
+section {
+  background: #19251d;
+  border: 1px solid #38513b;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 16px 0;
+}
+.hero {
+  text-align: center;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+.stat {
+  background: #111a14;
+  padding: 16px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.stat b {
+  display: block;
+  font-size: 24px;
+  margin-top: 8px;
 }
 button {
-  background: #80dc50;
-  color: #102010;
-  border: none;
+  border: 1px solid #75b653;
+  background: #a0e578;
+  color: #152414;
+  padding: 12px 18px;
   border-radius: 8px;
-  padding: 14px 25px;
   font-weight: bold;
   cursor: pointer;
-  margin: 5px;
 }
-button:hover { background: #afff80; }
-footer { padding: 30px; color: #999; }
+button:hover {
+  background: #c0ff99;
+}
+button:disabled {
+  opacity: .5;
+}
+small, footer {
+  color: #aab9ad;
+}
+#icon {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  border-radius: 8px;
+}
+#ip {
+  overflow-wrap: anywhere;
+  font-size: 20px;
+}
 </style>
 </head>
+
 <body>
 
-<header>STRENDS SMP</header>
+<header>
+  <strong>STRENDS SMP</strong>
+  <button id="language">English</button>
+</header>
 
 <main>
-<button onclick="lang('ja')">日本語</button>
-<button onclick="lang('en')">English</button>
 
-<h1>STRENDS SMP</h1>
-<h2 id="welcome">新しい冒険を始めよう！</h2>
-
-<div class="panel">
-<h3>SERVER IP</h3>
-<p>strendssmp.aternos.me</p>
-<button id="copy" onclick="copyIP()">IPをコピー</button>
+<div class="hero">
+  <h1>STRENDS SMP</h1>
+  <p data-t="welcome"></p>
 </div>
 
-<div class="panel">
-<h2 id="statusTitle">サーバー状況</h2>
-<p id="status">Checking...</p>
-<p id="players"></p>
-</div>
+<section class="hero">
+  <small>SERVER IP</small>
+  <p id="ip">strendssmp.aternos.me</p>
+  <button id="copy" data-t="copy"></button>
+  <p id="notice" role="status"></p>
+</section>
 
-<div class="panel">
-<h2 id="join">参加方法</h2>
-<p id="guide">
-Minecraftを起動し、マルチプレイから
-サーバーIPを入力してください。
-</p>
-</div>
+<section>
+  <img id="icon" alt="Server icon" hidden>
+  <h2 data-t="status"></h2>
+
+  <div class="grid">
+    <div class="stat">
+      <small data-t="status"></small>
+      <b id="state">—</b>
+    </div>
+
+    <div class="stat">
+      <small data-t="players"></small>
+      <b id="count">—</b>
+    </div>
+
+    <div class="stat">
+      <small data-t="version"></small>
+      <b id="version">—</b>
+    </div>
+  </div>
+
+  <p id="motd"></p>
+  <p id="updated"></p>
+  <button id="refresh" data-t="refresh"></button>
+</section>
+
+<section>
+  <h2 data-t="list"></h2>
+  <p id="listNote"></p>
+  <ul id="names"></ul>
+</section>
+
+<section>
+  <h2 data-t="join"></h2>
+  <p data-t="guide"></p>
+</section>
+
 </main>
 
-<footer>© 2026 Strends SMP</footer>
+<footer>
+  © 2026 Strends SMP
+</footer>
 
 <script>
-let language = 'ja';
 
-function lang(l) {
-  language = l;
-  document.documentElement.lang = l;
-  const jp = l === 'ja';
-  document.getElementById('welcome').textContent =
-    jp ? '新しい冒険を始めよう！' : 'Start your adventure!';
-  document.getElementById('copy').textContent =
-    jp ? 'IPをコピー' : 'Copy IP';
-  document.getElementById('join').textContent =
-    jp ? '参加方法' : 'How to Join';
-  document.getElementById('statusTitle').textContent =
-    jp ? 'サーバー状況' : 'Server Status';
-  document.getElementById('guide').textContent =
-    jp ? 'Minecraftを起動し、マルチプレイからサーバーIPを入力してください。'
-       : 'Open Minecraft, select Multiplayer, and enter the server IP.';
-}
+const ip = 'strendssmp.aternos.me';
+const $ = id => document.getElementById(id);
 
-async function copyIP() {
-  try {
-    await navigator.clipboard.writeText(
-      'strendssmp.aternos.me'
-    );
-    alert(language === 'ja' ? 'コピーしました！' : 'IP copied!');
-  } catch {
-    alert('strendssmp.aternos.me');
+let lang = 'ja';
+let data = null;
+let state = 'loading';
+let updated = null;
+let busy = false;
+
+const words = {
+  ja: {
+    welcome: '新しい冒険を始めよう！',
+    copy: 'IPをコピー',
+    status: 'サーバー状況',
+    players: '参加人数',
+    version: 'バージョン',
+    refresh: '今すぐ更新',
+    list: 'オンラインプレイヤー',
+    join: '参加方法',
+    guide: 'MinecraftのマルチプレイからサーバーIPを入力してください。',
+    loading: '取得中…',
+    online: '🟢 オンライン',
+    offline: '🔴 オフライン',
+    error: '情報取得失敗',
+    none: '公開されているプレイヤー名はありません。',
+    last: '取得時刻',
+    copied: 'コピーしました！'
+  },
+
+  en: {
+    welcome: 'Start your adventure!',
+    copy: 'Copy IP',
+    status: 'Server status',
+    players: 'Players',
+    version: 'Version',
+    refresh: 'Refresh now',
+    list: 'Online players',
+    join: 'How to join',
+    guide: 'Open Minecraft Multiplayer and enter the server IP.',
+    loading: 'Loading...',
+    online: '🟢 Online',
+    offline: '🔴 Offline',
+    error: 'Status unavailable',
+    none: 'No player names available.',
+    last: 'Last checked',
+    copied: 'IP copied!'
+  }
+};
+
+function render() {
+
+  const t = words[lang];
+
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll('[data-t]').forEach(e => {
+    e.textContent = t[e.dataset.t];
+  });
+
+  $('language').textContent =
+    lang === 'ja' ? 'English' : '日本語';
+
+  $('state').textContent = t[state];
+
+  $('count').textContent =
+    state === 'online' && data?.players
+    ? `${data.players.online} / ${data.players.max}`
+    : '—';
+
+  $('version').textContent =
+    state === 'online'
+    ? (data.version || '—')
+    : '—';
+
+  $('motd').textContent =
+    state === 'online'
+    ? (data.motd?.clean || []).join(' ')
+    : '';
+
+  $('updated').textContent =
+    updated
+    ? t.last + ': ' + updated.toLocaleString(lang)
+    : '';
+
+  $('names').replaceChildren();
+
+  const list =
+    state === 'online' &&
+    Array.isArray(data.players?.list)
+    ? data.players.list
+    : [];
+
+  for (const p of list) {
+
+    const name =
+      typeof p === 'string' ? p : p.name;
+
+    if (!name) continue;
+
+    const li = document.createElement('li');
+
+    li.textContent = name;
+
+    $('names').append(li);
+  }
+
+  $('listNote').textContent =
+    $('names').children.length ? '' : t.none;
+
+  $('icon').hidden = !(
+    state === 'online' &&
+    typeof data.icon === 'string' &&
+    data.icon.startsWith('data:image/png;base64,')
+  );
+
+  if (!$('icon').hidden) {
+    $('icon').src = data.icon;
   }
 }
 
-async function updateStatus() {
+async function refresh() {
+
+  if (busy) return;
+
+  busy = true;
+
+  $('refresh').disabled = true;
+
+  state = 'loading';
+
+  render();
+
   try {
+
     const response = await fetch(
-      'https://api.mcsrvstat.us/3/strendssmp.aternos.me'
+      'https://api.mcsrvstat.us/3/' + ip,
+      {
+        signal: AbortSignal.timeout(15000),
+        cache: 'no-store'
+      }
     );
+
     if (!response.ok) throw new Error();
-    const data = await response.json();
 
-    document.getElementById('status').textContent =
-      data.online ? '🟢 ONLINE' : '🔴 OFFLINE';
+    data = await response.json();
 
-    document.getElementById('players').textContent =
-      data.online && data.players
-      ? 'Players: ' + data.players.online +
-        ' / ' + data.players.max
-      : '';
+    if (typeof data.online !== 'boolean') {
+      throw new Error();
+    }
+
+    state = data.online ? 'online' : 'offline';
+
   } catch {
-    document.getElementById('status').textContent =
-      '⚠ Status unavailable';
-    document.getElementById('players').textContent = '';
+
+    data = null;
+    state = 'error';
+
+  } finally {
+
+    updated = new Date();
+
+    busy = false;
+
+    $('refresh').disabled = false;
+
+    render();
   }
 }
 
-updateStatus();
-setInterval(updateStatus, 60000);
+$('language').onclick = () => {
+
+  lang = lang === 'ja' ? 'en' : 'ja';
+
+  $('notice').textContent = '';
+
+  render();
+};
+
+$('copy').onclick = async () => {
+
+  try {
+
+    await navigator.clipboard.writeText(ip);
+
+    $('notice').textContent = words[lang].copied;
+
+  } catch {
+
+    $('notice').textContent = ip;
+  }
+};
+
+$('refresh').onclick = refresh;
+
+refresh();
+
+setInterval(refresh, 60000);
+
 </script>
 
 </body>
